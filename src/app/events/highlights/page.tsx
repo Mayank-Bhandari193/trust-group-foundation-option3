@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ImageSlider } from "@/components/ImageSlider";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { EVENTS } from "@/data/foundation";
+import { getEvents } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildEventSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -14,9 +14,10 @@ export const metadata = buildPageMetadata({
   keywords: ["event highlights Trust Group Foundation", "STEM olympiad Udaipur", "Annual Impact Conclave"],
 });
 
-export default function EventHighlightsPage() {
-  const past = EVENTS.filter((e) => e.status === "past");
-  const sliderPhotos = EVENTS.map((e) => ({
+export default async function EventHighlightsPage() {
+  const events = await getEvents();
+  const past = events.filter((e) => e.status === "past");
+  const sliderPhotos = events.map((e) => ({
     src: e.image,
     alt: e.seo.imageAlt || e.title,
     caption: `${e.title} — ${e.date} (${e.location})`,

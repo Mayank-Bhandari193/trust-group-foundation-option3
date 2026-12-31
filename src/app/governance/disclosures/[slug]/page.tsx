@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DISCLOSURES, SITE_CONFIG } from "@/data/foundation";
+import { DISCLOSURES } from "@/data/foundation";
+import { getDisclosureBySlug, getSiteConfig } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildDisclosureSchema, buildPageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/PageHeader";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/governance/disclosures/[slug]">) {
   const { slug } = await params;
-  const doc = DISCLOSURES.find((d) => d.slug === slug);
+  const doc = await getDisclosureBySlug(slug);
   if (!doc) {
     return buildPageMetadata({
       title: "Disclosure Not Found",
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }: PageProps<"/governance/disclo
 
 export default async function DisclosureDetailPage({ params }: PageProps<"/governance/disclosures/[slug]">) {
   const { slug } = await params;
-  const doc = DISCLOSURES.find((d) => d.slug === slug);
+  const [doc, siteConfig] = await Promise.all([getDisclosureBySlug(slug), getSiteConfig()]);
 
   if (!doc) {
     notFound();
@@ -87,11 +88,21 @@ export default async function DisclosureDetailPage({ params }: PageProps<"/gover
             ))}
           </ul>
           <p className="pt-4 border-t border-border-subtle text-xs text-[#666666]">
-            {SITE_CONFIG.verificationNotice}
+            {siteConfig.verificationNotice}
           </p>
         </section>
 
         <div className="flex flex-wrap gap-4">
+          {doc.pdfUrl && (
+            <a
+              href={doc.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full bg-[#282828] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#00b965] transition-colors"
+            >
+              Download PDF Disclosure →
+            </a>
+          )}
           <Link
             href="/governance/disclosures"
             className="rounded-full bg-[#00b965] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#ffd857] hover:text-[#282828] transition-colors"

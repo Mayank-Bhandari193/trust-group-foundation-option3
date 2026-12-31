@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TRUSTEES } from "@/data/foundation";
+import { getTrustees } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/PageHeader";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,7 +12,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation leadership", "Board of Trustees", "NGO management India"],
 });
 
-export default function LeadershipPage() {
+export default async function LeadershipPage() {
+  const trustees = await getTrustees();
   return (
     <>
       <JsonLd
@@ -35,7 +36,7 @@ export default function LeadershipPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 space-y-10">
         <div className="grid gap-6 md:grid-cols-2">
-          {TRUSTEES.map((leader) => (
+          {trustees.map((leader) => (
             <article key={leader.name} className="rounded border border-border-subtle bg-white p-6 flex items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#00b965] text-white font-editorial text-lg font-bold">
                 {leader.name.charAt(0)}

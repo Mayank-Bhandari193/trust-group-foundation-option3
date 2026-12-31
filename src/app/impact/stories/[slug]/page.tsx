@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { INITIATIVES, STORIES } from "@/data/foundation";
+import { STORIES } from "@/data/foundation";
+import { getInitiativeBySlug, getStoryBySlug } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata, buildStoryArticleSchema } from "@/lib/seo";
 import { PageHeader } from "@/components/PageHeader";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/impact/stories/[slug]">) {
   const { slug } = await params;
-  const story = STORIES.find((s) => s.slug === slug);
+  const story = await getStoryBySlug(slug);
   if (!story) {
     return buildPageMetadata({
       title: "Story Not Found",
@@ -33,13 +34,13 @@ export async function generateMetadata({ params }: PageProps<"/impact/stories/[s
 
 export default async function StoryDetailPage({ params }: PageProps<"/impact/stories/[slug]">) {
   const { slug } = await params;
-  const story = STORIES.find((s) => s.slug === slug);
+  const story = await getStoryBySlug(slug);
 
   if (!story) {
     notFound();
   }
 
-  const initiative = INITIATIVES.find((i) => i.slug === story.initiativeSlug);
+  const initiative = await getInitiativeBySlug(story.initiativeSlug);
 
   return (
     <>

@@ -3,7 +3,15 @@ import { ImpactDashboard } from "@/components/ImpactDashboard";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { StoriesExplorer } from "@/components/StoriesExplorer";
-import { IMPACT_DIMENSIONS, INSIGHTS, SITE_CONFIG } from "@/data/foundation";
+import {
+  getImpactDimensions,
+  getImpactMetrics,
+  getInsights,
+  getPillarBreakdown,
+  getSiteConfig,
+  getStateReach,
+  getStories,
+} from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 import { CheckCircleIcon, FileTextIcon } from "@/components/Icons";
 
@@ -15,8 +23,18 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation impact", "CSR outcomes India", "beneficiary stories"],
 });
 
-export default function ImpactPage() {
-  const reports = INSIGHTS.filter((i) => i.kind === "publication" || i.kind === "policy");
+export default async function ImpactPage() {
+  const [insights, dimensions, metrics, pillars, stateReach, stories, siteConfig] =
+    await Promise.all([
+      getInsights(),
+      getImpactDimensions(),
+      getImpactMetrics(),
+      getPillarBreakdown(),
+      getStateReach(),
+      getStories(),
+      getSiteConfig(),
+    ]);
+  const reports = insights.filter((i) => i.kind === "publication" || i.kind === "policy");
 
   return (
     <>
@@ -63,10 +81,10 @@ export default function ImpactPage() {
         </div>
 
         <section className="space-y-8">
-          <ImpactDashboard />
+          <ImpactDashboard metrics={metrics} pillars={pillars} stateReach={stateReach} />
 
           <div className="grid gap-6 md:grid-cols-2">
-            {IMPACT_DIMENSIONS.map((dim) => (
+            {dimensions.map((dim) => (
               <article key={dim.title} className="rounded border border-border-subtle bg-white p-6">
                 <h2 className="font-editorial text-xl font-bold text-[#282828]">{dim.title}</h2>
                 <p className="mt-2 text-sm text-[#555555]">{dim.summary}</p>
@@ -84,7 +102,7 @@ export default function ImpactPage() {
         </section>
 
         <section>
-          <StoriesExplorer />
+          <StoriesExplorer stories={stories} />
         </section>
 
         <section className="rounded border border-border-subtle bg-[#f8f5f0] p-7">
@@ -114,7 +132,7 @@ export default function ImpactPage() {
               </Link>
             ))}
           </div>
-          <p className="mt-5 text-xs text-[#666666]">{SITE_CONFIG.verificationNotice}</p>
+          <p className="mt-5 text-xs text-[#666666]">{siteConfig.verificationNotice}</p>
         </section>
       </div>
     </>

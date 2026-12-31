@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { EVENTS } from "@/data/foundation";
+import { getEvents } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildEventSchema, buildPageMetadata } from "@/lib/seo";
 import { CalendarIcon, MapPinIcon } from "@/components/Icons";
 
@@ -14,9 +14,10 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation events", "NGO events India", "community workshops"],
 });
 
-export default function EventsPage() {
-  const upcoming = EVENTS.filter((e) => e.status === "upcoming");
-  const past = EVENTS.filter((e) => e.status === "past");
+export default async function EventsPage() {
+  const events = await getEvents();
+  const upcoming = events.filter((e) => e.status === "upcoming");
+  const past = events.filter((e) => e.status === "past");
 
   return (
     <>

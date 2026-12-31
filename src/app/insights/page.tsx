@@ -2,7 +2,7 @@ import Link from "next/link";
 import { InsightsExplorer } from "@/components/InsightsExplorer";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { INSIGHTS } from "@/data/foundation";
+import { getInsights } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildInsightArticleSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -13,7 +13,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation insights", "social impact reports India", "CSR policy briefs"],
 });
 
-export default function InsightsPage() {
+export default async function InsightsPage() {
+  const insights = await getInsights();
   return (
     <>
       <JsonLd
@@ -22,7 +23,7 @@ export default function InsightsPage() {
           { name: "Insight", path: "/insights" },
         ])}
       />
-      {INSIGHTS.map((item) => (
+      {insights.map((item) => (
         <JsonLd key={item.id} data={buildInsightArticleSchema(item)} />
       ))}
 
@@ -48,7 +49,7 @@ export default function InsightsPage() {
             Policy &amp; Recommendations Page →
           </Link>
         </div>
-        <InsightsExplorer />
+        <InsightsExplorer insights={insights} />
       </div>
     </>
   );

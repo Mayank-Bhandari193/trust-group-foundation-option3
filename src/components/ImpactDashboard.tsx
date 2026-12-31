@@ -1,15 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { IMPACT_METRICS } from "@/data/foundation";
+import { IMPACT_METRICS, type ImpactMetric } from "@/data/foundation";
 
-interface ProgrammeBreakdown {
+export interface ProgrammeBreakdown {
   id: string;
   label: string;
   beneficiaries: number;
   target: number;
   states: string;
   highlight: string;
+}
+
+export interface StateReachRow {
+  state: string;
+  districts: number;
+  share: number;
 }
 
 const PILLAR_BREAKDOWN: ProgrammeBreakdown[] = [
@@ -56,15 +62,23 @@ const STATE_REACH = [
   { state: "Gujarat, Jharkhand & Assam", districts: 5, share: 42 },
 ];
 
-export function ImpactDashboard() {
-  const [selectedId, setSelectedId] = useState("all");
-  const active = PILLAR_BREAKDOWN.find((p) => p.id === selectedId) ?? PILLAR_BREAKDOWN[0];
-  const progressPct = Math.round((active.beneficiaries / active.target) * 100);
+export function ImpactDashboard({
+  metrics = IMPACT_METRICS,
+  pillars = PILLAR_BREAKDOWN,
+  stateReach = STATE_REACH,
+}: {
+  metrics?: ImpactMetric[];
+  pillars?: ProgrammeBreakdown[];
+  stateReach?: StateReachRow[];
+}) {
+  const [selectedId, setSelectedId] = useState(pillars[0]?.id ?? "all");
+  const active = pillars.find((p) => p.id === selectedId) ?? pillars[0] ?? PILLAR_BREAKDOWN[0];
+  const progressPct = Math.round((active.beneficiaries / Math.max(active.target, 1)) * 100);
 
   return (
     <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {IMPACT_METRICS.map((metric) => (
+        {metrics.map((metric) => (
           <div key={metric.label} className="rounded border border-border-subtle bg-white p-6">
             <div className="font-editorial text-3xl font-bold text-[#00b965]">
               {metric.value}
@@ -86,7 +100,7 @@ export function ImpactDashboard() {
             </h3>
           </div>
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Impact programme filter">
-            {PILLAR_BREAKDOWN.map((pillar) => {
+            {pillars.map((pillar) => {
               const isSelected = pillar.id === selectedId;
               return (
                 <button
@@ -146,7 +160,7 @@ export function ImpactDashboard() {
               <span>42 Districts Total</span>
             </div>
             <div className="space-y-3">
-              {STATE_REACH.map((row) => (
+              {stateReach.map((row) => (
                 <div key={row.state} className="space-y-1">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-medium text-[#282828]">{row.state}</span>

@@ -1,14 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
-  EVENTS,
-  GENERAL_FAQS,
-  HOME_SEO,
-  INITIATIVES,
-  INSIGHTS,
-  STORIES,
-} from "@/data/foundation";
-import { FIELD_GALLERY_SLIDES, HERO_SLIDES } from "@/data/gallery";
+  getEvents,
+  getGalleryPhotos,
+  getGeneralFaqs,
+  getHeroSlides,
+  getHomeSeo,
+  getImpactMetrics,
+  getInitiatives,
+  getInsights,
+  getPillarBreakdown,
+  getStateReach,
+  getStories,
+} from "@/lib/cms";
 import { buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 import { JsonLd } from "@/components/JsonLd";
 import { HeroSlider } from "@/components/HeroSlider";
@@ -17,13 +21,16 @@ import { ImpactDashboard } from "@/components/ImpactDashboard";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ArrowRightIcon, CalendarIcon, MapPinIcon } from "@/components/Icons";
 
-export const metadata = buildPageMetadata({
-  title: HOME_SEO.metaTitle,
-  description: HOME_SEO.metaDescription,
-  path: "/",
-  absoluteTitle: true,
-  keywords: [HOME_SEO.focusKeyword, "Trust Group Foundation", "NGO India", "CSR Foundation India"],
-});
+export async function generateMetadata() {
+  const homeSeo = await getHomeSeo();
+  return buildPageMetadata({
+    title: homeSeo.metaTitle,
+    description: homeSeo.metaDescription,
+    path: "/",
+    absoluteTitle: true,
+    keywords: [homeSeo.focusKeyword, "Trust Group Foundation", "NGO India", "CSR Foundation India"],
+  });
+}
 
 const SKT_HIGHLIGHT_CARDS = [
   {
@@ -52,15 +59,39 @@ const SKT_HIGHLIGHT_CARDS = [
   },
 ];
 
-export default function HomePage() {
-  const upcomingEvents = EVENTS.filter((e) => e.status === "upcoming");
+export default async function HomePage() {
+  const [
+    heroSlides,
+    galleryPhotos,
+    initiatives,
+    stories,
+    events,
+    insights,
+    faqs,
+    metrics,
+    pillars,
+    stateReach,
+  ] = await Promise.all([
+    getHeroSlides(),
+    getGalleryPhotos(),
+    getInitiatives(),
+    getStories(),
+    getEvents(),
+    getInsights(),
+    getGeneralFaqs(),
+    getImpactMetrics(),
+    getPillarBreakdown(),
+    getStateReach(),
+  ]);
+
+  const upcomingEvents = events.filter((e) => e.status === "upcoming").slice(0, 3);
 
   return (
     <>
-      <JsonLd data={buildFaqSchema(GENERAL_FAQS)} />
+      <JsonLd data={buildFaqSchema(faqs)} />
 
       {/* 5-Slide Interactive Hero Banner */}
-      <HeroSlider slides={HERO_SLIDES} />
+      <HeroSlider slides={heroSlides} />
 
       {/* SKT 4-Colour Core Category Boxes */}
       <section className="bg-[#f8f5f0] py-14">
@@ -112,11 +143,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <ImpactDashboard />
+          <ImpactDashboard metrics={metrics} pillars={pillars} stateReach={stateReach} />
         </div>
       </section>
 
-      {/* All 7 Initiatives */}
+      {/* All Initiatives */}
       <section aria-labelledby="initiatives-heading" className="bg-[#f8f5f0] py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-10">
@@ -129,7 +160,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {INITIATIVES.map((item) => (
+            {initiatives.map((item) => (
               <article
                 key={item.slug}
                 className="flex flex-col justify-between overflow-hidden rounded border border-border-subtle bg-white"
@@ -190,7 +221,7 @@ export default function HomePage() {
               Open Full Gallery →
             </Link>
           </div>
-          <ImageSlider photos={FIELD_GALLERY_SLIDES} />
+          <ImageSlider photos={galleryPhotos} />
         </div>
       </section>
 
@@ -215,7 +246,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2">
-            {STORIES.slice(0, 2).map((story) => (
+            {stories.slice(0, 2).map((story) => (
               <blockquote
                 key={story.id}
                 className="flex flex-col justify-between overflow-hidden rounded border border-border-subtle bg-[#f8f5f0]"
@@ -338,7 +369,7 @@ export default function HomePage() {
                 </Link>
               </div>
               <div className="space-y-4">
-                {INSIGHTS.slice(0, 3).map((item) => (
+                {insights.slice(0, 3).map((item) => (
                   <article key={item.id} className="grid sm:grid-cols-12 overflow-hidden rounded border border-border-subtle bg-white">
                     <Link href={`/insights/${item.slug}`} className="relative sm:col-span-4 aspect-[16/10] sm:aspect-auto bg-[#f2f2f2]">
                       <Image
@@ -380,7 +411,7 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <FaqAccordion faqs={GENERAL_FAQS} />
+          <FaqAccordion faqs={faqs} />
 
           <div className="mt-10 flex flex-col items-start justify-between gap-5 rounded bg-[#282828] p-7 text-white sm:flex-row sm:items-center">
             <div>

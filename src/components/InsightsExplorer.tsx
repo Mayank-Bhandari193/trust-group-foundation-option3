@@ -17,18 +17,20 @@ const TABS: { id: "all" | InsightItem["kind"]; label: string; href: string }[] =
 export function InsightsExplorer({
   initialTab = "all",
   hideTabs = false,
+  insights = INSIGHTS,
 }: {
   initialTab?: "all" | InsightItem["kind"];
   hideTabs?: boolean;
+  insights?: InsightItem[];
 }) {
   const [activeTab, setActiveTab] = useState<"all" | InsightItem["kind"]>(initialTab);
 
-  const items = activeTab === "all" ? INSIGHTS : INSIGHTS.filter((i) => i.kind === activeTab);
-  const lead = INSIGHTS[0];
+  const items = activeTab === "all" ? insights : insights.filter((i) => i.kind === activeTab);
+  const lead = insights[0];
 
   return (
     <div className="space-y-10">
-      {activeTab === "all" && (
+      {activeTab === "all" && lead && (
         <article className="grid gap-6 rounded bg-[#282828] p-7 text-white lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-8 space-y-2.5">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#ffd857]">

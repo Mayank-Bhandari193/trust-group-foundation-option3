@@ -11,11 +11,12 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/"],
+        disallow: ["/api/", "/admin/"],
       },
       {
         userAgent: ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Google-Extended", "ClaudeBot"],
         allow: "/",
+        disallow: ["/api/", "/admin/"],
       },
     ],
     sitemap: `${SITE_CONFIG.url}/sitemap.xml`,

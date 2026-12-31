@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { INITIATIVES, MEDIA_ITEMS } from "@/data/foundation";
+import { MEDIA_ITEMS } from "@/data/foundation";
+import { getInitiativeBySlug, getMediaBySlug } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildMediaArticleSchema, buildPageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/PageHeader";
 import { JsonLd } from "@/components/JsonLd";
@@ -12,7 +13,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/media/[slug]">) {
   const { slug } = await params;
-  const item = MEDIA_ITEMS.find((m) => m.slug === slug);
+  const item = await getMediaBySlug(slug);
   if (!item) {
     return buildPageMetadata({
       title: "Media Item Not Found",
@@ -33,13 +34,13 @@ export async function generateMetadata({ params }: PageProps<"/media/[slug]">) {
 
 export default async function MediaDetailPage({ params }: PageProps<"/media/[slug]">) {
   const { slug } = await params;
-  const item = MEDIA_ITEMS.find((m) => m.slug === slug);
+  const item = await getMediaBySlug(slug);
 
   if (!item) {
     notFound();
   }
 
-  const initiative = INITIATIVES.find((i) => i.slug === item.relatedInitiativeSlug);
+  const initiative = await getInitiativeBySlug(item.relatedInitiativeSlug);
 
   return (
     <>
@@ -88,6 +89,18 @@ export default async function MediaDetailPage({ params }: PageProps<"/media/[slu
               {para}
             </p>
           ))}
+          {item.mediaUrl && (
+            <div className="pt-2">
+              <a
+                href={item.mediaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#00b965] px-5 py-2 text-xs font-semibold text-white hover:bg-[#ffd857] hover:text-[#282828] transition-colors"
+              >
+                Open External Media / Video / Audio →
+              </a>
+            </div>
+          )}
         </article>
 
         <div className="flex flex-wrap gap-4 border-t border-border-subtle pt-6">

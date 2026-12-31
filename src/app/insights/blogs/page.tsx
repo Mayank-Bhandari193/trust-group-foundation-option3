@@ -1,7 +1,7 @@
 import { InsightsExplorer } from "@/components/InsightsExplorer";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { INSIGHTS } from "@/data/foundation";
+import { getInsights } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildInsightArticleSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,8 +12,9 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation blogs", "financial literacy blog India", "social development essays"],
 });
 
-export default function BlogsPage() {
-  const blogs = INSIGHTS.filter((i) => i.kind === "blog");
+export default async function BlogsPage() {
+  const insights = await getInsights();
+  const blogs = insights.filter((i) => i.kind === "blog");
   return (
     <>
       <JsonLd
@@ -38,7 +39,7 @@ export default function BlogsPage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <InsightsExplorer initialTab="blog" hideTabs />
+        <InsightsExplorer initialTab="blog" hideTabs insights={insights} />
       </div>
     </>
   );

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { TRUSTEES } from "@/data/foundation";
+import { getTrustees } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,7 +12,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Board of Trustees Trust Group Foundation", "NGO trustees India", "Audit Committee"],
 });
 
-export default function TrusteesPage() {
+export default async function TrusteesPage() {
+  const trustees = await getTrustees();
   return (
     <>
       <JsonLd
@@ -35,7 +36,7 @@ export default function TrusteesPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
         <div className="grid gap-6 md:grid-cols-2">
-          {TRUSTEES.map((trustee) => (
+          {trustees.map((trustee) => (
             <article key={trustee.name} className="rounded border border-border-subtle bg-white p-6 flex items-start gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#00b965] text-white font-editorial text-lg font-bold">
                 {trustee.name.charAt(0)}

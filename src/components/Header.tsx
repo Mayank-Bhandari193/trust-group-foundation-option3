@@ -7,7 +7,7 @@ import { MAIN_NAVIGATION } from "@/data/navigation";
 import { SITE_CONFIG } from "@/data/foundation";
 import { ChevronDownIcon, CloseIcon, MenuIcon } from "./Icons";
 
-export function Header() {
+export function Header({ siteConfig = SITE_CONFIG }: { siteConfig?: typeof SITE_CONFIG }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
@@ -18,11 +18,11 @@ export function Header() {
       <div className="bg-[#202020] text-[#d9d9d9] text-xs">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-4">
-            <a href={`mailto:${SITE_CONFIG.email}`} className="hover:text-[#00b965] transition-colors">
-              {SITE_CONFIG.email}
+            <a href={`mailto:${siteConfig.email}`} className="hover:text-[#00b965] transition-colors">
+              {siteConfig.email}
             </a>
             <span className="hidden sm:inline text-white/25">|</span>
-            <span className="hidden sm:inline">{SITE_CONFIG.phone}</span>
+            <span className="hidden sm:inline">{siteConfig.phone}</span>
           </div>
           <div className="hidden sm:flex items-center gap-4">
             <Link href="/governance/disclosures" className="hover:text-[#00b965] transition-colors">
@@ -44,11 +44,11 @@ export function Header() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-3 shrink-0" onClick={() => setMobileOpen(false)}>
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#00b965] text-white font-editorial text-sm font-bold">
-            TGF
+            {siteConfig.shortName}
           </div>
           <div>
             <span className="block font-editorial text-lg font-bold leading-tight text-[#282828]">
-              {SITE_CONFIG.name}
+              {siteConfig.name}
             </span>
             <span className="block text-[11px] font-medium tracking-wide text-[#00b965]">
               Social Development &amp; CSR

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { INSIGHTS, SITE_CONFIG } from "@/data/foundation";
+import { getInsights, getSiteConfig } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildInsightArticleSchema, buildPageMetadata } from "@/lib/seo";
 import { FileTextIcon } from "@/components/Icons";
 
@@ -13,8 +13,9 @@ export const metadata = buildPageMetadata({
   keywords: ["Annual Social Impact Report India", "Trust Group Foundation reports", "CSR evaluation"],
 });
 
-export default function ImpactReportsPage() {
-  const reports = INSIGHTS.filter((i) => i.kind === "publication" || i.kind === "policy");
+export default async function ImpactReportsPage() {
+  const [insights, siteConfig] = await Promise.all([getInsights(), getSiteConfig()]);
+  const reports = insights.filter((i) => i.kind === "publication" || i.kind === "policy");
 
   return (
     <>
@@ -69,7 +70,7 @@ export default function ImpactReportsPage() {
           ))}
         </div>
 
-        <p className="text-xs text-[#666666]">{SITE_CONFIG.verificationNotice}</p>
+        <p className="text-xs text-[#666666]">{siteConfig.verificationNotice}</p>
       </div>
     </>
   );

@@ -1,25 +1,31 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
+import { getCmsPage } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 import { CheckCircleIcon } from "@/components/Icons";
 
-export const metadata = buildPageMetadata({
-  title: "CSR Policy — Corporate Social Responsibility Framework",
-  description:
-    "Read Trust Group Foundation's Corporate Social Responsibility (CSR) Policy covering Schedule VII focus areas, partner due diligence, and ethical governance.",
-  path: "/governance/csr-policy",
-  keywords: ["CSR Policy Trust Group Foundation", "Schedule VII CSR India", "NGO partner due diligence"],
-});
+export async function generateMetadata() {
+  const page = await getCmsPage("governance-csr-policy");
+  return buildPageMetadata({
+    title: page?.seoJson.metaTitle || "CSR Policy — Corporate Social Responsibility Framework",
+    description:
+      page?.seoJson.metaDescription ||
+      "Read Trust Group Foundation's Corporate Social Responsibility (CSR) Policy covering Schedule VII focus areas, partner due diligence, and ethical governance.",
+    path: "/governance/csr-policy",
+    keywords: [
+      page?.seoJson.focusKeyword || "CSR Policy Trust Group Foundation",
+      "Schedule VII CSR India",
+      "NGO partner due diligence",
+    ],
+  });
+}
 
-const CLAUSES = [
-  "Strict alignment with Schedule VII social development categories including women empowerment, education, preventive healthcare, rural development, and cultural preservation.",
-  "Complete institutional separation between Foundation grants and any commercial sales, marketing, or product promotion.",
-  "Three-tier due diligence for all grassroots CSR-1 implementing partners, including registration verification and audited track-record reviews.",
-  "Milestone-linked fund disbursements and quarterly community review circles overseen by the Audit and Compliance Committee.",
-];
+export default async function CsrPolicyPage() {
+  const page = await getCmsPage("governance-csr-policy");
+  const body = (page?.bodyJson ?? {}) as { clauses?: string[] };
+  const clauses = body.clauses ?? [];
 
-export default function CsrPolicyPage() {
   return (
     <>
       <JsonLd
@@ -31,9 +37,12 @@ export default function CsrPolicyPage() {
       />
 
       <PageHeader
-        eyebrow="Governance & Disclosures • CSR Policy"
-        title="Corporate Social Responsibility (CSR) Policy"
-        description="Board-approved charter governing programme selection, grassroots partner due diligence, conflict-of-interest safeguards, and impact reporting."
+        eyebrow={page?.eyebrow || "Governance & Disclosures • CSR Policy"}
+        title={page?.title || "Corporate Social Responsibility (CSR) Policy"}
+        description={
+          page?.description ||
+          "Board-approved charter governing programme selection, grassroots partner due diligence, conflict-of-interest safeguards, and impact reporting."
+        }
         breadcrumbs={[
           { label: "Governance & Disclosures", href: "/governance" },
           { label: "CSR Policy" },
@@ -46,7 +55,7 @@ export default function CsrPolicyPage() {
             Key Policy Pillars
           </h2>
           <ul className="mt-4 space-y-3">
-            {CLAUSES.map((clause) => (
+            {clauses.map((clause) => (
               <li key={clause} className="flex items-start gap-3 text-sm leading-relaxed text-[#3f3f3f]">
                 <CheckCircleIcon className="h-5 w-5 shrink-0 text-[#00b965] mt-0.5" />
                 <span>{clause}</span>

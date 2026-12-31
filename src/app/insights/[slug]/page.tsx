@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { INITIATIVES, INSIGHTS } from "@/data/foundation";
+import { INSIGHTS } from "@/data/foundation";
+import { getInitiatives, getInsightBySlug, getInsights } from "@/lib/cms";
 import {
   buildBreadcrumbSchema,
   buildInsightArticleSchema,
@@ -17,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/insights/[slug]">) {
   const { slug } = await params;
-  const insight = INSIGHTS.find((item) => item.slug === slug);
+  const insight = await getInsightBySlug(slug);
   if (!insight) {
     return buildPageMetadata({
       title: "Insight Not Found",
@@ -39,16 +40,20 @@ export async function generateMetadata({ params }: PageProps<"/insights/[slug]">
 
 export default async function InsightDetailPage({ params }: PageProps<"/insights/[slug]">) {
   const { slug } = await params;
-  const insight = INSIGHTS.find((item) => item.slug === slug);
+  const [insight, allInitiatives, allInsights] = await Promise.all([
+    getInsightBySlug(slug),
+    getInitiatives(),
+    getInsights(),
+  ]);
 
   if (!insight) {
     notFound();
   }
 
-  const relatedInitiatives = INITIATIVES.filter((init) =>
+  const relatedInitiatives = allInitiatives.filter((init) =>
     insight.relatedInitiativeSlugs.includes(init.slug)
   );
-  const otherInsights = INSIGHTS.filter((item) => item.slug !== insight.slug);
+  const otherInsights = allInsights.filter((item) => item.slug !== insight.slug);
 
   return (
     <>
@@ -114,6 +119,19 @@ export default async function InsightDetailPage({ params }: PageProps<"/insights
                   {paragraph}
                 </p>
               ))}
+              {insight.pdfUrl && (
+                <div className="pt-2">
+                  <a
+                    href={insight.pdfUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#00b965] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#ffd857] hover:text-[#282828] transition-colors"
+                  >
+                    <FileTextIcon className="h-4 w-4" />
+                    <span>Download PDF Document →</span>
+                  </a>
+                </div>
+              )}
             </div>
 
             <section className="rounded border border-border-subtle bg-[#f8f5f0] p-6">

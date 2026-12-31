@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { EVENTS } from "@/data/foundation";
+import { getEvents } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildEventSchema, buildPageMetadata } from "@/lib/seo";
 import { CalendarIcon, MapPinIcon } from "@/components/Icons";
 
@@ -13,8 +13,9 @@ export const metadata = buildPageMetadata({
   keywords: ["upcoming NGO events India", "Trust Group Foundation workshops", "health camps 2027"],
 });
 
-export default function UpcomingEventsPage() {
-  const upcoming = EVENTS.filter((e) => e.status === "upcoming");
+export default async function UpcomingEventsPage() {
+  const events = await getEvents();
+  const upcoming = events.filter((e) => e.status === "upcoming");
 
   return (
     <>

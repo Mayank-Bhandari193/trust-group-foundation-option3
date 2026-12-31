@@ -1,7 +1,7 @@
 import { GovernanceDisclosures } from "@/components/GovernanceDisclosures";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { SITE_CONFIG } from "@/data/foundation";
+import { getDisclosures, getSiteConfig } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,7 +12,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation disclosures", "audited financial statements NGO", "Form CSR-2"],
 });
 
-export default function DisclosuresPage() {
+export default async function DisclosuresPage() {
+  const [disclosures, siteConfig] = await Promise.all([getDisclosures(), getSiteConfig()]);
   return (
     <>
       <JsonLd
@@ -34,8 +35,8 @@ export default function DisclosuresPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8 space-y-8">
-        <GovernanceDisclosures />
-        <p className="text-xs text-[#666666]">{SITE_CONFIG.verificationNotice}</p>
+        <GovernanceDisclosures disclosures={disclosures} />
+        <p className="text-xs text-[#666666]">{siteConfig.verificationNotice}</p>
       </div>
     </>
   );

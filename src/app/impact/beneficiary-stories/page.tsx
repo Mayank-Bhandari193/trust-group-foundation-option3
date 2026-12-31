@@ -1,6 +1,7 @@
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { StoriesExplorer } from "@/components/StoriesExplorer";
+import { getStories } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -11,7 +12,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Beneficiary stories Trust Group Foundation", "rural India NGO testimonials"],
 });
 
-export default function BeneficiaryStoriesPage() {
+export default async function BeneficiaryStoriesPage() {
+  const stories = await getStories();
   return (
     <>
       <JsonLd
@@ -33,7 +35,7 @@ export default function BeneficiaryStoriesPage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <StoriesExplorer initialFilter="beneficiary" hideFilterBar />
+        <StoriesExplorer initialFilter="beneficiary" hideFilterBar stories={stories} />
       </div>
     </>
   );

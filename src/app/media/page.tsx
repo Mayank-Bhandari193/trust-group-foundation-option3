@@ -2,6 +2,7 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { MediaGallery } from "@/components/MediaGallery";
 import { PageHeader } from "@/components/PageHeader";
+import { getMediaItems } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,7 +13,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation media", "press releases NGO India", "CSR announcements"],
 });
 
-export default function MediaPage() {
+export default async function MediaPage() {
+  const mediaItems = await getMediaItems();
   return (
     <>
       <JsonLd
@@ -45,7 +47,7 @@ export default function MediaPage() {
           </Link>
         </div>
 
-        <MediaGallery />
+        <MediaGallery mediaItems={mediaItems} />
       </div>
     </>
   );

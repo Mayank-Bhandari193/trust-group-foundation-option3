@@ -1,7 +1,7 @@
 import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { SITE_CONFIG } from "@/data/foundation";
+import { getSiteConfig } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,7 +12,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation careers", "NGO jobs India", "social sector volunteering"],
 });
 
-export default function CareerPage() {
+export default async function CareerPage() {
+  const siteConfig = await getSiteConfig();
   return (
     <>
       <JsonLd
@@ -26,7 +27,7 @@ export default function CareerPage() {
       <PageHeader
         eyebrow="Contact Us • Careers"
         title="Careers, Fellowships & Volunteering"
-        description={`Interested in working with grassroots communities across India? Write to ${SITE_CONFIG.careersEmail} or submit your interest below.`}
+        description={`Interested in working with grassroots communities across India? Write to ${siteConfig.careersEmail} or submit your interest below.`}
         breadcrumbs={[
           { label: "Contact Us", href: "/contact" },
           { label: "Careers & Volunteering" },

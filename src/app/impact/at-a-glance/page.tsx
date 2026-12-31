@@ -1,7 +1,13 @@
 import { ImpactDashboard } from "@/components/ImpactDashboard";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { IMPACT_DIMENSIONS, SITE_CONFIG } from "@/data/foundation";
+import {
+  getImpactDimensions,
+  getImpactMetrics,
+  getPillarBreakdown,
+  getSiteConfig,
+  getStateReach,
+} from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 import { CheckCircleIcon } from "@/components/Icons";
 
@@ -13,7 +19,15 @@ export const metadata = buildPageMetadata({
   keywords: ["Impact at a glance Trust Group Foundation", "CSR reach India", "42 districts impact"],
 });
 
-export default function ImpactAtAGlancePage() {
+export default async function ImpactAtAGlancePage() {
+  const [dimensions, metrics, pillars, stateReach, siteConfig] = await Promise.all([
+    getImpactDimensions(),
+    getImpactMetrics(),
+    getPillarBreakdown(),
+    getStateReach(),
+    getSiteConfig(),
+  ]);
+
   return (
     <>
       <JsonLd
@@ -35,10 +49,10 @@ export default function ImpactAtAGlancePage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
-        <ImpactDashboard />
+        <ImpactDashboard metrics={metrics} pillars={pillars} stateReach={stateReach} />
 
         <div className="grid gap-6 md:grid-cols-2">
-          {IMPACT_DIMENSIONS.map((dim) => (
+          {dimensions.map((dim) => (
             <article key={dim.title} className="rounded border border-border-subtle bg-[#f8f5f0] p-6">
               <h2 className="font-editorial text-xl font-bold text-[#282828]">{dim.title}</h2>
               <p className="mt-2 text-sm text-[#3f3f3f]">{dim.summary}</p>
@@ -54,7 +68,7 @@ export default function ImpactAtAGlancePage() {
           ))}
         </div>
 
-        <p className="text-xs text-[#666666]">{SITE_CONFIG.verificationNotice}</p>
+        <p className="text-xs text-[#666666]">{siteConfig.verificationNotice}</p>
       </div>
     </>
   );

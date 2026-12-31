@@ -1,6 +1,7 @@
 import { InitiativesDirectory } from "@/components/InitiativesDirectory";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
+import { getInitiatives } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -11,7 +12,9 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation initiatives", "CSR programmes India", "NGO initiatives"],
 });
 
-export default function InitiativesIndexPage() {
+export default async function InitiativesIndexPage() {
+  const initiatives = await getInitiatives();
+
   return (
     <>
       <JsonLd
@@ -29,7 +32,7 @@ export default function InitiativesIndexPage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <InitiativesDirectory />
+        <InitiativesDirectory initiatives={initiatives} />
       </div>
     </>
   );

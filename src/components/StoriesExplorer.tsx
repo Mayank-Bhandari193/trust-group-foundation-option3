@@ -8,13 +8,15 @@ import { STORIES, type StoryItem } from "@/data/foundation";
 export function StoriesExplorer({
   initialFilter = "all",
   hideFilterBar = false,
+  stories = STORIES,
 }: {
   initialFilter?: "all" | StoryItem["type"];
   hideFilterBar?: boolean;
+  stories?: StoryItem[];
 }) {
   const [filter, setFilter] = useState<"all" | StoryItem["type"]>(initialFilter);
 
-  const filtered = filter === "all" ? STORIES : STORIES.filter((s) => s.type === filter);
+  const filtered = filter === "all" ? stories : stories.filter((s) => s.type === filter);
 
   return (
     <div className="space-y-6">

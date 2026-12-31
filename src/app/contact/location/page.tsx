@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { SITE_CONFIG } from "@/data/foundation";
+import { getSiteConfig } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 import { MapPinIcon } from "@/components/Icons";
 
@@ -13,7 +13,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation address Mumbai", "BKC Mumbai NGO office", "TGF social handles"],
 });
 
-export default function LocationPage() {
+export default async function LocationPage() {
+  const siteConfig = await getSiteConfig();
   return (
     <>
       <JsonLd
@@ -52,29 +53,29 @@ export default function LocationPage() {
                 <span>Registered Office</span>
               </div>
             <address className="mt-3 not-italic text-sm leading-relaxed text-[#3f3f3f]">
-              <strong className="text-[#282828]">{SITE_CONFIG.name}</strong>
+              <strong className="text-[#282828]">{siteConfig.name}</strong>
               <br />
-              {SITE_CONFIG.address.street}
+              {siteConfig.address.street}
               <br />
-              {SITE_CONFIG.address.city}, {SITE_CONFIG.address.state} {SITE_CONFIG.address.postalCode}
+              {siteConfig.address.city}, {siteConfig.address.state} {siteConfig.address.postalCode}
               <br />
-              {SITE_CONFIG.address.country}
+              {siteConfig.address.country}
             </address>
             <div className="mt-4 space-y-1.5 border-t border-border-subtle pt-4 text-sm text-[#3f3f3f]">
               <p>
                 <strong>Email:</strong>{" "}
-                <a href={`mailto:${SITE_CONFIG.email}`} className="underline hover:text-[#00b965]">
-                  {SITE_CONFIG.email}
+                <a href={`mailto:${siteConfig.email}`} className="underline hover:text-[#00b965]">
+                  {siteConfig.email}
                 </a>
               </p>
               <p>
                 <strong>Careers:</strong>{" "}
-                <a href={`mailto:${SITE_CONFIG.careersEmail}`} className="underline hover:text-[#00b965]">
-                  {SITE_CONFIG.careersEmail}
+                <a href={`mailto:${siteConfig.careersEmail}`} className="underline hover:text-[#00b965]">
+                  {siteConfig.careersEmail}
                 </a>
               </p>
               <p>
-                <strong>Phone:</strong> {SITE_CONFIG.phone}
+                <strong>Phone:</strong> {siteConfig.phone}
               </p>
             </div>
             </div>
@@ -85,7 +86,7 @@ export default function LocationPage() {
               Official Social Media Handles
             </div>
             <div className="mt-4 flex flex-wrap gap-2.5">
-              {SITE_CONFIG.socialHandles.map((social) => (
+              {siteConfig.socialHandles.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}

@@ -1,7 +1,7 @@
 import { JsonLd } from "@/components/JsonLd";
 import { MediaGallery } from "@/components/MediaGallery";
 import { PageHeader } from "@/components/PageHeader";
-import { MEDIA_ITEMS } from "@/data/foundation";
+import { getMediaItems } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildMediaArticleSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,8 +12,9 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation press releases", "NGO news India", "solar water villages news"],
 });
 
-export default function LatestNewsPage() {
-  const items = MEDIA_ITEMS.filter((m) => m.kind === "news");
+export default async function LatestNewsPage() {
+  const mediaItems = await getMediaItems();
+  const items = mediaItems.filter((m) => m.kind === "news");
   return (
     <>
       <JsonLd
@@ -38,7 +39,7 @@ export default function LatestNewsPage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <MediaGallery initialFilter="news" hideFilterBar />
+        <MediaGallery initialFilter="news" hideFilterBar mediaItems={mediaItems} />
       </div>
     </>
   );

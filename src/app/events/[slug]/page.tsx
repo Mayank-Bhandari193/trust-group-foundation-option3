@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EVENTS, INITIATIVES } from "@/data/foundation";
+import { EVENTS } from "@/data/foundation";
+import { getEventBySlug, getInitiativeBySlug } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildEventSchema, buildPageMetadata } from "@/lib/seo";
 import { PageHeader } from "@/components/PageHeader";
 import { JsonLd } from "@/components/JsonLd";
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/events/[slug]">) {
   const { slug } = await params;
-  const event = EVENTS.find((e) => e.slug === slug);
+  const event = await getEventBySlug(slug);
   if (!event) {
     return buildPageMetadata({
       title: "Event Not Found",
@@ -34,13 +35,13 @@ export async function generateMetadata({ params }: PageProps<"/events/[slug]">) 
 
 export default async function EventDetailPage({ params }: PageProps<"/events/[slug]">) {
   const { slug } = await params;
-  const event = EVENTS.find((e) => e.slug === slug);
+  const event = await getEventBySlug(slug);
 
   if (!event) {
     notFound();
   }
 
-  const relatedInitiative = INITIATIVES.find((i) => i.slug === event.relatedInitiativeSlug);
+  const relatedInitiative = await getInitiativeBySlug(event.relatedInitiativeSlug);
 
   return (
     <>

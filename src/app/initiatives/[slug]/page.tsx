@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EVENTS, INITIATIVES, INSIGHTS } from "@/data/foundation";
-import { INITIATIVE_GALLERIES } from "@/data/gallery";
+import { INITIATIVES } from "@/data/foundation";
+import { getEvents, getInitiativeBySlug, getInsights } from "@/lib/cms";
 import {
   buildBreadcrumbSchema,
   buildFaqSchema,
@@ -21,7 +21,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/initiatives/[slug]">) {
   const { slug } = await params;
-  const initiative = INITIATIVES.find((item) => item.slug === slug);
+  const initiative = await getInitiativeBySlug(slug);
   if (!initiative) {
     return buildPageMetadata({
       title: "Initiative Not Found",
@@ -42,19 +42,24 @@ export async function generateMetadata({ params }: PageProps<"/initiatives/[slug
 
 export default async function InitiativeDetailPage({ params }: PageProps<"/initiatives/[slug]">) {
   const { slug } = await params;
-  const initiative = INITIATIVES.find((item) => item.slug === slug);
+  const [initiative, allInsights, allEvents] = await Promise.all([
+    getInitiativeBySlug(slug),
+    getInsights(),
+    getEvents(),
+  ]);
 
   if (!initiative) {
     notFound();
   }
 
-  const relatedInsights = INSIGHTS.filter((ins) =>
+  const relatedInsights = allInsights.filter((ins) =>
     initiative.relatedInsightSlugs.includes(ins.slug)
   );
-  const relatedEvents = EVENTS.filter((evt) => evt.relatedInitiativeSlug === initiative.slug);
-  const galleryPhotos = INITIATIVE_GALLERIES[initiative.slug] ?? [
-    { src: initiative.image, alt: initiative.imageAlt, caption: initiative.mediaCaption },
-  ];
+  const relatedEvents = allEvents.filter((evt) => evt.relatedInitiativeSlug === initiative.slug);
+  const galleryPhotos =
+    initiative.galleryPhotos && initiative.galleryPhotos.length > 0
+      ? initiative.galleryPhotos
+      : [{ src: initiative.image, alt: initiative.imageAlt, caption: initiative.mediaCaption }];
 
   return (
     <>

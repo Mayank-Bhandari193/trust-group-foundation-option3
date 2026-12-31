@@ -1,7 +1,7 @@
 import { InsightsExplorer } from "@/components/InsightsExplorer";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { INSIGHTS } from "@/data/foundation";
+import { getInsights } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildInsightArticleSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,8 +12,9 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation policy briefs", "rural SHG digital safety policy", "CSR policy recommendations"],
 });
 
-export default function PolicyPage() {
-  const policies = INSIGHTS.filter((i) => i.kind === "policy");
+export default async function PolicyPage() {
+  const insights = await getInsights();
+  const policies = insights.filter((i) => i.kind === "policy");
   return (
     <>
       <JsonLd
@@ -38,7 +39,7 @@ export default function PolicyPage() {
       />
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <InsightsExplorer initialTab="policy" hideTabs />
+        <InsightsExplorer initialTab="policy" hideTabs insights={insights} />
       </div>
     </>
   );

@@ -1,7 +1,7 @@
 import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { SITE_CONFIG } from "@/data/foundation";
+import { getSiteConfig } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,7 +12,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation enquiries", "NGO workshop request India", "school STEM partnership"],
 });
 
-export default function EnquiriesPage() {
+export default async function EnquiriesPage() {
+  const siteConfig = await getSiteConfig();
   return (
     <>
       <JsonLd
@@ -26,7 +27,7 @@ export default function EnquiriesPage() {
       <PageHeader
         eyebrow="Contact Us • General Enquiries"
         title="General Enquiries & Partnership Requests"
-        description={`Reach our programme desk at ${SITE_CONFIG.email} or submit the online form below.`}
+        description={`Reach our programme desk at ${siteConfig.email} or submit the online form below.`}
         breadcrumbs={[
           { label: "Contact Us", href: "/contact" },
           { label: "General Enquiries" },

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { SITE_CONFIG } from "@/data/foundation";
+import { getSiteConfig } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 import { MapPinIcon } from "@/components/Icons";
 
@@ -14,7 +14,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Contact Trust Group Foundation", "NGO careers India", "BKC Mumbai foundation office"],
 });
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const siteConfig = await getSiteConfig();
   return (
     <>
       <JsonLd
@@ -62,57 +63,57 @@ export default function ContactPage() {
             <div className="font-editorial text-lg font-bold text-[#282828]">
               Office Address &amp; Map →
             </div>
-            <p className="mt-1 text-xs text-[#555555]">
-              Bandra Kurla Complex, Mumbai — {SITE_CONFIG.phone}
-            </p>
-          </Link>
-        </div>
-
-        <div className="grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <ContactForm defaultTab="enquiry" />
+              <p className="mt-1 text-xs text-[#555555]">
+                Bandra Kurla Complex, Mumbai — {siteConfig.phone}
+              </p>
+            </Link>
           </div>
 
-          <aside className="lg:col-span-5 space-y-6">
-            <div className="rounded border border-border-subtle bg-white p-6">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#00b965]">
-                <MapPinIcon className="h-4 w-4" />
-                <span>Registered Office</span>
-              </div>
-              <address className="mt-3 not-italic text-sm leading-relaxed text-[#3f3f3f]">
-                <strong className="text-[#282828]">{SITE_CONFIG.name}</strong>
-                <br />
-                {SITE_CONFIG.address.street}
-                <br />
-                {SITE_CONFIG.address.city}, {SITE_CONFIG.address.state} {SITE_CONFIG.address.postalCode}
-                <br />
-                {SITE_CONFIG.address.country}
-              </address>
-              <div className="mt-4 space-y-1.5 border-t border-border-subtle pt-4 text-sm text-[#3f3f3f]">
-                <p>
-                  <span className="font-semibold text-[#282828]">General Enquiries:</span>{" "}
-                  <a href={`mailto:${SITE_CONFIG.email}`} className="underline hover:text-[#00b965]">
-                    {SITE_CONFIG.email}
-                  </a>
-                </p>
-                <p>
-                  <span className="font-semibold text-[#282828]">Careers:</span>{" "}
-                  <a href={`mailto:${SITE_CONFIG.careersEmail}`} className="underline hover:text-[#00b965]">
-                    {SITE_CONFIG.careersEmail}
-                  </a>
-                </p>
-                <p>
-                  <span className="font-semibold text-[#282828]">Phone:</span> {SITE_CONFIG.phone}
-                </p>
-              </div>
+          <div className="grid gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <ContactForm defaultTab="enquiry" />
             </div>
 
-            <div className="rounded border border-border-subtle bg-white p-6">
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#00b965]">
-                Social Media Handles
+            <aside className="lg:col-span-5 space-y-6">
+              <div className="rounded border border-border-subtle bg-white p-6">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#00b965]">
+                  <MapPinIcon className="h-4 w-4" />
+                  <span>Registered Office</span>
+                </div>
+                <address className="mt-3 not-italic text-sm leading-relaxed text-[#3f3f3f]">
+                  <strong className="text-[#282828]">{siteConfig.name}</strong>
+                  <br />
+                  {siteConfig.address.street}
+                  <br />
+                  {siteConfig.address.city}, {siteConfig.address.state} {siteConfig.address.postalCode}
+                  <br />
+                  {siteConfig.address.country}
+                </address>
+                <div className="mt-4 space-y-1.5 border-t border-border-subtle pt-4 text-sm text-[#3f3f3f]">
+                  <p>
+                    <span className="font-semibold text-[#282828]">General Enquiries:</span>{" "}
+                    <a href={`mailto:${siteConfig.email}`} className="underline hover:text-[#00b965]">
+                      {siteConfig.email}
+                    </a>
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#282828]">Careers:</span>{" "}
+                    <a href={`mailto:${siteConfig.careersEmail}`} className="underline hover:text-[#00b965]">
+                      {siteConfig.careersEmail}
+                    </a>
+                  </p>
+                  <p>
+                    <span className="font-semibold text-[#282828]">Phone:</span> {siteConfig.phone}
+                  </p>
+                </div>
               </div>
-              <div className="mt-4 flex flex-wrap gap-2.5">
-                {SITE_CONFIG.socialHandles.map((social) => (
+
+              <div className="rounded border border-border-subtle bg-white p-6">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[#00b965]">
+                  Social Media Handles
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  {siteConfig.socialHandles.map((social) => (
                   <a
                     key={social.label}
                     href={social.href}

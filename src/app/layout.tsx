@@ -4,7 +4,9 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { JsonLd } from "@/components/JsonLd";
+import { SiteShell } from "@/components/SiteShell";
 import { HOME_SEO, SITE_CONFIG } from "@/data/foundation";
+import { getSiteConfig } from "@/lib/cms";
 import { buildOrganizationSchema } from "@/lib/seo";
 
 const gscVerification = process.env.NEXT_PUBLIC_GSC_VERIFICATION;
@@ -42,7 +44,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const siteConfig = await getSiteConfig();
+
   return (
     <html lang="en" className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-background text-foreground">
@@ -63,9 +67,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Script>
           </>
         )}
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <SiteShell header={<Header siteConfig={siteConfig} />} footer={<Footer siteConfig={siteConfig} />}>
+          {children}
+        </SiteShell>
       </body>
     </html>
   );

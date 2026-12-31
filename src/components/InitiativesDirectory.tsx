@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { INITIATIVES } from "@/data/foundation";
+import { INITIATIVES, type Initiative } from "@/data/foundation";
 import { ArrowRightIcon } from "./Icons";
 
 const CATEGORIES = [
@@ -17,18 +17,19 @@ const CATEGORIES = [
   "Heritage & Arts",
 ];
 
-export function InitiativesDirectory() {
+export function InitiativesDirectory({ initiatives = INITIATIVES }: { initiatives?: Initiative[] }) {
   const [selected, setSelected] = useState("All");
+  const categories = Array.from(new Set(["All", ...CATEGORIES.slice(1), ...initiatives.map((i) => i.category)]));
 
   const filtered =
     selected === "All"
-      ? INITIATIVES
-      : INITIATIVES.filter((item) => item.category === selected);
+      ? initiatives
+      : initiatives.filter((item) => item.category === selected);
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-5">
-        {CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const active = selected === cat;
           return (
             <button

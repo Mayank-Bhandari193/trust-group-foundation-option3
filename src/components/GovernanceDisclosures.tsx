@@ -2,23 +2,28 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { DISCLOSURES } from "@/data/foundation";
+import { DISCLOSURES, type DisclosureDocument } from "@/data/foundation";
 import { FileTextIcon } from "./Icons";
 
 const CATEGORIES = ["All", "Policy Framework", "Financial Disclosure", "Statutory Compliance", "Governance Charter"];
 
-export function GovernanceDisclosures() {
+export function GovernanceDisclosures({
+  disclosures = DISCLOSURES,
+}: {
+  disclosures?: DisclosureDocument[];
+}) {
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const categories = Array.from(new Set(["All", ...CATEGORIES.slice(1), ...disclosures.map((d) => d.category)]));
 
   const docs =
     selectedCategory === "All"
-      ? DISCLOSURES
-      : DISCLOSURES.filter((d) => d.category === selectedCategory);
+      ? disclosures
+      : disclosures.filter((d) => d.category === selectedCategory);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap gap-2">
-        {CATEGORIES.map((cat) => {
+        {categories.map((cat) => {
           const active = selectedCategory === cat;
           return (
             <button

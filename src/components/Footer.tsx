@@ -3,7 +3,7 @@ import { SITE_CONFIG } from "@/data/foundation";
 import { MAIN_NAVIGATION } from "@/data/navigation";
 import { MapPinIcon } from "./Icons";
 
-export function Footer() {
+export function Footer({ siteConfig = SITE_CONFIG }: { siteConfig?: typeof SITE_CONFIG }) {
   return (
     <footer className="mt-auto bg-[#202020] text-[#d9d9d9]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
@@ -12,13 +12,13 @@ export function Footer() {
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#00b965] text-white font-editorial text-sm font-bold">
-                TGF
+                {siteConfig.shortName}
               </div>
-              <span className="font-editorial text-lg font-bold text-white">{SITE_CONFIG.name}</span>
+              <span className="font-editorial text-lg font-bold text-white">{siteConfig.name}</span>
             </div>
-            <p className="text-sm leading-relaxed text-[#cfcfcf]">{SITE_CONFIG.description}</p>
+            <p className="text-sm leading-relaxed text-[#cfcfcf]">{siteConfig.description}</p>
             <p className="text-xs leading-relaxed text-[#a8a8a8] border-t border-white/10 pt-3">
-              {SITE_CONFIG.registrationNote}
+              {siteConfig.registrationNote}
             </p>
           </div>
 
@@ -62,30 +62,30 @@ export function Footer() {
             <div className="flex items-start gap-2 text-sm pt-1">
               <MapPinIcon className="h-4 w-4 shrink-0 text-[#00b965] mt-1" />
               <address className="not-italic leading-relaxed">
-                {SITE_CONFIG.address.street}
+                {siteConfig.address.street}
                 <br />
-                {SITE_CONFIG.address.city}, {SITE_CONFIG.address.state} {SITE_CONFIG.address.postalCode}
+                {siteConfig.address.city}, {siteConfig.address.state} {siteConfig.address.postalCode}
                 <br />
-                {SITE_CONFIG.address.country}
+                {siteConfig.address.country}
               </address>
             </div>
             <div className="text-sm space-y-1">
               <p>
                 Email:{" "}
-                <a href={`mailto:${SITE_CONFIG.email}`} className="underline hover:text-[#00b965]">
-                  {SITE_CONFIG.email}
+                <a href={`mailto:${siteConfig.email}`} className="underline hover:text-[#00b965]">
+                  {siteConfig.email}
                 </a>
               </p>
               <p>
                 Careers:{" "}
-                <a href={`mailto:${SITE_CONFIG.careersEmail}`} className="underline hover:text-[#00b965]">
-                  {SITE_CONFIG.careersEmail}
+                <a href={`mailto:${siteConfig.careersEmail}`} className="underline hover:text-[#00b965]">
+                  {siteConfig.careersEmail}
                 </a>
               </p>
-              <p>Phone: {SITE_CONFIG.phone}</p>
+              <p>Phone: {siteConfig.phone}</p>
             </div>
             <div className="flex flex-wrap gap-2 pt-2">
-              {SITE_CONFIG.socialHandles.map((social) => (
+              {siteConfig.socialHandles.map((social) => (
                 <a
                   key={social.label}
                   href={social.href}
@@ -101,7 +101,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-6 text-xs text-[#a8a8a8] sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 {SITE_CONFIG.name}. All rights reserved.</p>
+          <p>© 2026 {siteConfig.name}. All rights reserved.</p>
           <p>Dedicated to Social Development, Education, and Community Welfare across India.</p>
         </div>
       </div>

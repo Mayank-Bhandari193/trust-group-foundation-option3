@@ -18,20 +18,22 @@ const FILTERS: { id: "all" | MediaItem["kind"]; label: string }[] = [
 export function MediaGallery({
   initialFilter = "all",
   hideFilterBar = false,
+  mediaItems = MEDIA_ITEMS,
 }: {
   initialFilter?: "all" | MediaItem["kind"] | "gallery-only";
   hideFilterBar?: boolean;
+  mediaItems?: MediaItem[];
 }) {
   const [filter, setFilter] = useState<"all" | MediaItem["kind"] | "gallery-only">(initialFilter);
 
-  const newsAndPress = MEDIA_ITEMS.filter((m) => {
+  const newsAndPress = mediaItems.filter((m) => {
     if (filter === "gallery-only") return false;
     return filter === "all"
       ? m.kind === "news" || m.kind === "media" || m.kind === "announcement"
       : m.kind === filter && (m.kind === "news" || m.kind === "media" || m.kind === "announcement");
   });
 
-  const galleryItems = MEDIA_ITEMS.filter((m) => {
+  const galleryItems = mediaItems.filter((m) => {
     if (filter === "gallery-only" || filter === "all") {
       return m.kind === "still" || m.kind === "video" || m.kind === "podcast";
     }

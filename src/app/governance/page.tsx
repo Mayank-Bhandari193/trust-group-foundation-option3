@@ -2,7 +2,7 @@ import Link from "next/link";
 import { GovernanceDisclosures } from "@/components/GovernanceDisclosures";
 import { JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
-import { TRUSTEES } from "@/data/foundation";
+import { getDisclosures, getTrustees } from "@/lib/cms";
 import { buildBreadcrumbSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -13,7 +13,8 @@ export const metadata = buildPageMetadata({
   keywords: ["Trust Group Foundation governance", "CSR Policy India", "Board of Trustees"],
 });
 
-export default function GovernancePage() {
+export default async function GovernancePage() {
+  const [trustees, disclosures] = await Promise.all([getTrustees(), getDisclosures()]);
   return (
     <>
       <JsonLd
@@ -69,7 +70,7 @@ export default function GovernancePage() {
             </Link>
           </div>
           <div className="grid gap-6 md:grid-cols-2">
-            {TRUSTEES.map((trustee) => (
+            {trustees.map((trustee) => (
               <article key={trustee.name} className="rounded border border-border-subtle bg-white p-6 flex items-start gap-4">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#00b965] text-white font-editorial text-base font-bold">
                   {trustee.name.charAt(0)}
@@ -99,7 +100,7 @@ export default function GovernancePage() {
               Open Disclosures Page →
             </Link>
           </div>
-          <GovernanceDisclosures />
+          <GovernanceDisclosures disclosures={disclosures} />
         </section>
       </div>
     </>
